@@ -45,12 +45,6 @@ flowchart TD
     E --> P
 
     P -->|Signed Webhooks| LB
-
-    A --> M[Prometheus]
-    B --> M
-    E --> M
-
-    M --> G[Grafana]
 ```
 
 The architecture follows a horizontally scalable modular monolith design, separating temporary coordination from durable transactional state.
@@ -63,8 +57,6 @@ The architecture follows a horizontally scalable modular monolith design, separa
 | Redis | Distributed locking, temporary reservations and caching |
 | PostgreSQL | Persistent storage and transactional consistency |
 | Payment Gateway | Payment processing and webhook notifications |
-| Prometheus | Application and infrastructure metrics |
-| Grafana | Monitoring and visualization |
 
 ---
 
@@ -493,30 +485,6 @@ Scalability principles:
 
 ---
 
-## Observability and Monitoring
-
-The observability architecture uses Prometheus, Grafana and structured application logs.
-
-### Application Metrics
-
-| Metric | Purpose |
-|---|---|
-| Request Throughput | Requests processed per second |
-| P50 Latency | Median response time |
-| P95 Latency | Tail response latency |
-| P99 Latency | High-percentile response latency |
-| Booking Success Rate | Successful booking operations |
-| Lock Conflict Rate | Distributed lock contention |
-| Transaction Rollback Rate | Database transaction failures |
-| Database Pool Utilization | Connection pool saturation |
-| Cache Hit Ratio | Redis cache effectiveness |
-| Payment Failure Rate | Payment processing reliability |
-| Duplicate Allocation Count | Booking correctness |
-
-Structured logs include request identifiers, reservation identifiers, booking identifiers and transaction identifiers to support debugging and failure investigation.
-
----
-
 ## Concurrency Testing
 
 The following scenarios define the system's correctness acceptance criteria.
@@ -549,7 +517,6 @@ Performance evaluation focuses on throughput, response latency, lock contention,
 | Authentication | JWT, bcrypt |
 | Containerization | Docker, Docker Compose |
 | Traffic Distribution | Load Balancer |
-| Monitoring | Prometheus, Grafana |
 | Load Testing | k6 |
 
 ---
@@ -648,6 +615,19 @@ npm run dev
 - Performance claims must be supported by reproducible benchmarks.
 
 ---
+
+## Future Enhancements
+
+### Observability and Monitoring
+
+- Prometheus integration for application and infrastructure metrics.
+- Grafana dashboards for real-time system monitoring.
+- Request throughput and P50, P95, P99 latency tracking.
+- Distributed lock contention monitoring.
+- Database connection pool utilization monitoring.
+- Redis cache hit and miss ratio visualization.
+- Booking success and transaction rollback monitoring.
+- Automated alerting for system failures and performance degradation.
 
 ## Author
 
