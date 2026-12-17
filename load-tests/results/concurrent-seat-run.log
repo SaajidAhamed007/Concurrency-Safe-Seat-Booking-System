@@ -1,0 +1,34 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: load-tests/concurrent-seat.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 2m30s max duration (incl. graceful stop):
+              * race_same_seat: 50 iterations shared among 50 VUs (maxDuration: 2m0s, gracefulStop: 30s)
+
+
+=== Concurrent Seat Race Results ===
+Params: event=3 seat=95 vus=50
+Successful bookings: 1  (must be <= 1)
+Seat conflicts:      49
+Lock failures:       0
+Payment failures:    0
+HTTP requests:       55
+HTTP fail rate:      0.00%
+HTTP duration avg:   104.07 ms
+HTTP duration p95:   151.23 ms
+Lock latency avg:    105.52 ms
+Lock latency p95:    150.10 ms
+Payment latency avg: 30.00 ms
+Complete latency avg:34.00 ms
+Thresholds:
+  (see k6 output)
+
+running (0m00.7s), 00/50 VUs, 50 complete and 0 interrupted iterations
+race_same_seat ✓ [ 100% ] 50 VUs  0m00.2s/2m0s  50/50 shared iters

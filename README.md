@@ -487,6 +487,11 @@ Scalability principles:
 
 ## Concurrency Testing
 
+Load-test scripts, how to run them, and the latest measured metrics live in:
+
+- [docs/LOAD_TESTING.md](docs/LOAD_TESTING.md) — how to run k6 scenarios
+- [docs/LOAD_TEST_RESULTS.md](docs/LOAD_TEST_RESULTS.md) — recorded race + throughput results
+
 The following scenarios define the system's correctness acceptance criteria.
 
 | Test Scenario | Expected Outcome |
@@ -591,8 +596,13 @@ npm run dev
 
 ### Concurrency load test (optional)
 
+See [docs/LOAD_TESTING.md](docs/LOAD_TESTING.md) for full metrics guidance.
+
 ```bash
-k6 run -e EVENT_ID=3 -e SEAT_ID=<available-seat-id> load-tests/concurrent-seat.js
+mkdir -p load-tests/results
+# Pick an available seat: curl -s http://localhost:3000/seats/3 | jq '.[] | select(.status=="available") | .id' | head -1
+k6 run -e EVENT_ID=3 -e SEAT_ID=<available-seat-id> -e VUS=50 load-tests/concurrent-seat.js
+k6 run -e EVENT_ID=3 -e VUS=20 -e DURATION=30s load-tests/throughput.js
 ```
 
 ---

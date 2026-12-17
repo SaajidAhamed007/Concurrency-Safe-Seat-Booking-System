@@ -1,0 +1,51 @@
+{
+  "test": "concurrent-seat",
+  "timestamp": "2026-12-17T14:37:02.380Z",
+  "params": {
+    "BASE_URL": "http://localhost:3000",
+    "EVENT_ID": 3,
+    "SEAT_ID": 95,
+    "VUS": 50
+  },
+  "metrics": {
+    "successful_bookings": 1,
+    "seat_conflicts": 49,
+    "lock_failures": 0,
+    "payment_failures": 0,
+    "http_reqs": 55,
+    "http_req_failed_rate": 0,
+    "http_req_duration_avg_ms": 104.07045372727275,
+    "http_req_duration_p95_ms": 151.2320853,
+    "http_req_duration_max_ms": 179.635368,
+    "lock_latency_avg_ms": 105.52,
+    "lock_latency_p95_ms": 150.1,
+    "payment_latency_avg_ms": 30,
+    "complete_latency_avg_ms": 34,
+    "iterations": 50,
+    "vus_max": 50
+  },
+  "checks": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [
+      {
+        "checks": [
+          {
+            "name": "login 200",
+            "path": "::setup::login 200",
+            "id": "647055af8ffe21e58084ae4b140cdda0",
+            "passes": 3,
+            "fails": 0
+          }
+        ],
+        "name": "setup",
+        "path": "::setup",
+        "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+        "groups": []
+      }
+    ],
+    "checks": []
+  },
+  "passed": true
+}

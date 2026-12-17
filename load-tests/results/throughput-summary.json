@@ -1,0 +1,28 @@
+{
+  "test": "throughput",
+  "timestamp": "2026-12-17T14:37:38.737Z",
+  "params": {
+    "BASE_URL": "http://localhost:3000",
+    "EVENT_ID": 3,
+    "VUS": 20,
+    "DURATION": "30s"
+  },
+  "metrics": {
+    "bookings_created": 38,
+    "reservations_created": 38,
+    "http_reqs": 502,
+    "http_req_failed_rate": 0,
+    "http_req_duration_avg_ms": 942.7723020119519,
+    "http_req_duration_p50_ms": 0,
+    "http_req_duration_p95_ms": 2574.64845255,
+    "http_req_duration_p99_ms": 0,
+    "http_req_duration_max_ms": 2988.314004,
+    "booking_e2e_avg_ms": 672.8947368421053,
+    "booking_e2e_p95_ms": 2239,
+    "booking_e2e_max_ms": 2361,
+    "iterations": 182,
+    "iteration_duration_avg_ms": 3350.2804436758224,
+    "data_received_bytes": 1128911,
+    "vus_max": 20
+  }
+}

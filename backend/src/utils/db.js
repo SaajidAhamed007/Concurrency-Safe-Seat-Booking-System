@@ -10,10 +10,10 @@ const dbConfig = {
   database: process.env.DB_NAME || 'Concurrency',
   password: process.env.DB_PASSWORD || 'postgres',
   port: Number(process.env.DB_PORT || 5432),
-  // Connection pool settings
-  max: 20, // Maximum number of clients in the pool
-  idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-  connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection fails
+  // Connection pool settings (sized for concurrent booking / load tests)
+  max: Number(process.env.DB_POOL_MAX || 40),
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS || 10000),
 };
 
 const pool = new Pool(dbConfig);
