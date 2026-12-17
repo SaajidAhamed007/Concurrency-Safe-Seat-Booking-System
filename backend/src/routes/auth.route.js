@@ -83,10 +83,11 @@ router.post('/login', loginValidation, login);
 router.post('/logout', logout);
 
 /**
- * POST /auth/refresh-token
+ * POST /auth/refresh
  * Generate new access token using refresh token
  * Body: { refreshToken? } (or from cookie)
  */
+router.post('/refresh', refreshTokenValidation, refreshAccessToken);
 router.post('/refresh-token', refreshTokenValidation, refreshAccessToken);
 
 /**

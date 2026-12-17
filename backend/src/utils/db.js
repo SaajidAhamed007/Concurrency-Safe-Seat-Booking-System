@@ -8,8 +8,8 @@ const dbConfig = {
   user: process.env.DB_USER || 'postgres',
   host: process.env.DB_HOST || 'localhost',
   database: process.env.DB_NAME || 'Concurrency',
-  password: process.env.DB_PASSWORD || 'haseena@009',
-  port: process.env.DB_PORT || 5432,
+  password: process.env.DB_PASSWORD || 'postgres',
+  port: Number(process.env.DB_PORT || 5432),
   // Connection pool settings
   max: 20, // Maximum number of clients in the pool
   idleTimeoutMillis: 30000, // Close idle clients after 30 seconds

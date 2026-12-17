@@ -561,21 +561,38 @@ git clone https://github.com/SaajidAhamed007/Concurrency-Safe-Seat-Booking-Syste
 cd Concurrency-Safe-Seat-Booking-System
 ```
 
+### Infrastructure (PostgreSQL + Redis)
+
+```bash
+docker compose up -d
+```
+
+This starts Postgres (applies `backend/db/schema.sql` and `seeds.sql` on first boot) and Redis.
+
+Seeded login: `attendee1@example.com` / `Password1!`
+
 ### Backend Setup
 
 ```bash
 cd backend
+cp .env.example .env
 npm install
+npm run dev
 ```
-
-Initialize PostgreSQL using the SQL files under `backend/db`, configure database and authentication settings, start Redis, and launch the backend using the scripts defined in `package.json`.
 
 ### Frontend Setup
 
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
+```
+
+### Concurrency load test (optional)
+
+```bash
+k6 run -e EVENT_ID=3 -e SEAT_ID=<available-seat-id> load-tests/concurrent-seat.js
 ```
 
 ---

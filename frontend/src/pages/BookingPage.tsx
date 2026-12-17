@@ -1,84 +1,144 @@
-import React from 'react'
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { api, getStoredUser, newIdempotencyKey } from '../api/client';
 
+type Seat = {
+  id: number;
+  seat_number: string;
+  status: string;
+  price: number;
+  tier_name: string;
+};
 
-const BookingPage = () => {
-  // In a real app, event info would be fetched by ID from route params
+const BookingPage: React.FC = () => {
+  const { eventId } = useParams<{ eventId: string }>();
+  const navigate = useNavigate();
+  const user = getStoredUser();
 
-  const event = {
-    title: 'Sample Event',
-    date: 'Jan 12, 2026',
-    location: 'Downtown Hall',
-    price: '$25',
-  }
+  const [eventTitle, setEventTitle] = useState('Loading…');
+  const [venue, setVenue] = useState('');
+  const [dateTime, setDateTime] = useState('');
+  const [seats, setSeats] = useState<Seat[]>([]);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  // Example seat map: 5 rows x 8 seats
-  const rows = 5;
-  const cols = 8;
-  const [selectedSeats, setSelectedSeats] = React.useState<number[]>([]);
-  // Example: seats 7, 8, 15 are already booked
-  const bookedSeats = [7, 8, 15];
+  useEffect(() => {
+    if (!eventId) return;
 
-  function handleSeatClick(seat: number) {
-    if (bookedSeats.includes(seat)) return;
-    setSelectedSeats((prev) =>
-      prev.includes(seat)
-        ? prev.filter((s) => s !== seat)
-        : [...prev, seat]
+    Promise.all([api.getEvent(eventId), api.getSeats(eventId)])
+      .then(([eventRes, seatsRes]) => {
+        setEventTitle(eventRes.data.title);
+        setVenue(eventRes.data.venue);
+        setDateTime(eventRes.data.date_time);
+        setSeats(seatsRes);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load'))
+      .finally(() => setLoading(false));
+  }, [eventId]);
+
+  const total = useMemo(
+    () => seats.filter((s) => selected.includes(s.id)).reduce((sum, s) => sum + s.price, 0),
+    [seats, selected]
+  );
+
+  const toggleSeat = (seat: Seat) => {
+    if (seat.status !== 'available') return;
+    setSelected((prev) =>
+      prev.includes(seat.id) ? prev.filter((id) => id !== seat.id) : [...prev, seat.id]
     );
-  }
+  };
+
+  const reserve = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: `/book/${eventId}` } });
+      return;
+    }
+    if (!eventId || selected.length === 0) return;
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const lockRes = await api.lockSeats(Number(eventId), selected, newIdempotencyKey());
+      navigate(`/pay/${eventId}`, {
+        state: {
+          reservationId: lockRes.data.reservationId,
+          expiresAt: lockRes.data.expiresAt,
+          seatIds: lockRes.data.seatIds,
+          totalAmount: lockRes.data.totalAmount,
+          eventTitle,
+        },
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Reservation failed');
+      // Refresh seat map after conflict
+      if (eventId) {
+        const seatsRes = await api.getSeats(eventId).catch(() => null);
+        if (seatsRes) setSeats(seatsRes);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 py-10">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg p-8">
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">Book Your Seat</h2>
-        <div className="mb-6 text-slate-600">
-          <div className="font-semibold text-slate-800">{event.title}</div>
-          <div className="text-sm">{event.date} &bull; {event.location}</div>
-          <div className="text-indigo-600 font-semibold mt-1">{event.price}</div>
-        </div>
+    <main className="min-h-screen bg-slate-50 py-10 px-4">
+      <div className="w-full max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-8">
+        <Link to="/events" className="text-sm text-slate-500 hover:text-slate-800">← Events</Link>
+        <h2 className="text-2xl font-bold text-slate-900 mt-2 mb-1">{eventTitle}</h2>
+        <p className="text-sm text-slate-500 mb-6">
+          {dateTime ? new Date(dateTime).toLocaleString() : ''} {venue ? `· ${venue}` : ''}
+        </p>
 
-        <div className="mb-6">
-          <div className="mb-2 text-slate-700 font-medium">Select your seat(s):</div>
-          <div className="grid grid-cols-8 gap-2 justify-center">
-            {Array.from({ length: rows * cols }, (_, i) => {
-              const seatNum = i + 1;
-              const isBooked = bookedSeats.includes(seatNum);
-              const isSelected = selectedSeats.includes(seatNum);
-              return (
-                <button
-                  key={seatNum}
-                  type="button"
-                  className={`w-8 h-8 rounded flex items-center justify-center border text-xs font-semibold
-                    ${isBooked ? 'bg-slate-300 text-slate-400 cursor-not-allowed' :
-                      isSelected ? 'bg-indigo-600 text-white border-indigo-600' :
-                      'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}
-                  `}
-                  disabled={isBooked}
-                  onClick={() => handleSeatClick(seatNum)}
-                  aria-label={`Seat ${seatNum}${isBooked ? ' (booked)' : ''}`}
-                >
-                  {seatNum}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-2 text-xs text-slate-500">Gray = booked, Indigo = selected</div>
-        </div>
+        {loading && <p className="text-slate-500">Loading seats…</p>}
+        {error && <div className="mb-4 text-sm text-red-700 bg-red-50 border border-red-100 rounded px-3 py-2">{error}</div>}
 
-        <form className="flex flex-col gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
-            <input type="text" className="w-full border border-slate-200 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Your Name" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-            <input type="email" className="w-full border border-slate-200 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="you@email.com" />
-          </div>
-          <button type="submit" className="mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md shadow" disabled={selectedSeats.length === 0}>Book Now</button>
-        </form>
+        {!loading && (
+          <>
+            <div className="mb-2 text-slate-700 font-medium">Select seats</div>
+            <div className="flex flex-wrap gap-2 mb-4">
+              {seats.map((seat) => {
+                const isSelected = selected.includes(seat.id);
+                const unavailable = seat.status !== 'available';
+                return (
+                  <button
+                    key={seat.id}
+                    type="button"
+                    disabled={unavailable}
+                    onClick={() => toggleSeat(seat)}
+                    title={`${seat.seat_number} · ${seat.tier_name} · $${seat.price}`}
+                    className={`min-w-14 h-10 px-2 rounded border text-xs font-semibold
+                      ${unavailable ? 'bg-slate-200 text-slate-400 cursor-not-allowed border-slate-200' :
+                        isSelected ? 'bg-slate-900 text-white border-slate-900' :
+                        'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                  >
+                    {seat.seat_number}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-slate-500 mb-6">Gray = reserved/booked · Dark = selected</p>
+
+            <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+              <div>
+                <div className="text-sm text-slate-500">{selected.length} seat(s)</div>
+                <div className="text-xl font-bold text-slate-900">${total.toFixed(2)}</div>
+              </div>
+              <button
+                type="button"
+                disabled={selected.length === 0 || submitting}
+                onClick={reserve}
+                className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-lg disabled:opacity-50"
+              >
+                {submitting ? 'Reserving…' : user ? 'Reserve seats' : 'Sign in to reserve'}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </main>
-  )
-}
+  );
+};
 
-export default BookingPage
+export default BookingPage;
